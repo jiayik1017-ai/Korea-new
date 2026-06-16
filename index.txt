@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>韓國代購進貨單</title>
+<style>
+    :root { --navy: #1a2233; --coral: #e8634a; --gray-bg: #f5f6f8; --gray-line: #e8eaed; --gray-text: #8a95a3; }
+    body { font-family: sans-serif; background: var(--gray-bg); margin: 0; padding-bottom: 90px; }
+    .app-header { background: var(--navy); color: white; padding: 15px; position: sticky; top: 0; z-index: 100; }
+    .card { background: white; margin: 10px; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .form-group { margin-bottom: 15px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--gray-line); border-radius: 8px; box-sizing: border-box; }
+    .btn { padding: 12px; border: none; border-radius: 8px; background: var(--navy); color: white; width: 100%; font-weight: bold; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; }
+    .modal.open { display: block; }
+    .sheet { position: absolute; bottom: 0; width: 100%; background: white; padding: 20px; border-radius: 20px 20px 0 0; box-sizing: border-box; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h1>🇰🇷 代購進貨單</h1>
+        <button onclick="toggleModal(true)" style="background:var(--coral);border:none;color:white;padding:8px 16px;border-radius:8px;">＋ 新增</button>
+    </div>
+</header>
+
+<div id="orderList" style="margin-top:10px;"></div>
+
+<!-- 新增視窗 -->
+<div id="addModal" class="modal">
+    <div class="sheet">
+        <h3>新增記錄</h3>
+        <div class="form-group"><input type="date" id="fDate"></div>
+        <div class="form-group"><input type="text" id="fStore" placeholder="免稅店名稱"></div>
+        <div class="form-group"><input type="number" id="fAmount" placeholder="台幣金額"></div>
+        <button class="btn" onclick="saveOrder()">儲存</button>
+        <button class="btn" style="background:transparent;color:gray;" onclick="toggleModal(false)">取消</button>
+    </div>
+</div>
+
+<script>
+    function toggleModal(show) { document.getElementById('addModal').className = show ? 'modal open' : 'modal'; }
+
+    function saveOrder() {
+        const order = {
+            date: document.getElementById('fDate').value,
+            store: document.getElementById('fStore').value,
+            amount: document.getElementById('fAmount').value
+        };
+        let orders = JSON.parse(localStorage.getItem('koreaOrders') || '[]');
+        orders.push(order);
+        localStorage.setItem('koreaOrders', JSON.stringify(orders));
+        renderList();
+        toggleModal(false);
+    }
+
+    function renderList() {
+        const orders = JSON.parse(localStorage.getItem('koreaOrders') || '[]');
+        const list = document.getElementById('orderList');
+        list.innerHTML = orders.map(o => `
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;">
+                    <strong>${o.store}</strong>
+                    <span style="color:var(--coral)">NT$ ${o.amount}</span>
+                </div>
+                <div style="font-size:12px;color:gray;">${o.date}</div>
+            </div>
+        `).join('');
+    }
+
+    renderList(); // 初始化
+</script>
+</body>
+</html>
